@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../providers/tour_provider.dart';
 import 'fahrer_profil_screen.dart';
 import 'pfand_admin_screen.dart';
+import 'cloud_admin_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -209,6 +210,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   onPressed: () => openPfandAdministration(context),
                   icon: const Icon(Icons.admin_panel_settings),
                   label: const Text('Pfandverwaltung (Administrator)'),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => openCloudAdministration(context),
+                  icon: const Icon(Icons.cloud),
+                  label: const Text('Cloud-Verwaltung (Administrator)'),
                 ),
               ],
             ),

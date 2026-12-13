@@ -1,0 +1,14 @@
+PATCH fuer deine Original-Dateien - bitte in beiden Dateien machen:
+
+1. lib/services/sync_service.dart
+2. lib/services/pfand_import_service.dart
+
+A) Ganz oben, bei den Imports, sicherstellen dass das steht:
+   import 'package:file_picker/file_picker.dart';
+
+B) Jede Stelle:
+   FilePicker.platform.pickFiles(
+   ersetzen durch:
+   FilePickerPlatform.instance.pickFiles(
+
+Wenn du VS Code benutzt: Strg+H -> Suchen: FilePicker.platform.pickFiles -> Ersetzen: FilePickerPlatform.instance.pickFiles -> Alle ersetzen.

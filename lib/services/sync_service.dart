@@ -27,15 +27,62 @@ class SyncService {
     }
 
     final heute = DateTime.now().toIso8601String().split('T').first;
-    final response = await _dio.get(
-      '$apiBaseUrl/touren',
-      queryParameters: {
-        'mitarbeiter_nr': fahrerNummer,
-        'datum': heute,
-      },
-    );
+    
+    try {
+      final response = await _dio.get(
+        '$apiBaseUrl/touren',
+        queryParameters: {
+          'mitarbeiter_nr': fahrerNummer,
+          'datum': heute,
+        },
+      );
 
-    return parseTourForImport(jsonEncode(response.data));
+      return parseTourForImport(jsonEncode(response.data));
+    } on DioException catch (e) {
+      // Bessere Fehlerbehandlung für verschiedene Fehlertypen
+      if (e.type == DioExceptionType.connectionTimeout) {
+        throw StateError(
+          'Verbindungszeitüberschreitung: Der Server antwortet nicht. '
+          'Bitte überprüfen Sie Ihre Internetverbindung.',
+        );
+      } else if (e.type == DioExceptionType.receiveTimeout) {
+        throw StateError(
+          'Wartezeit überschritten: Der Server ist zu langsam. '
+          'Bitte versuchen Sie es später erneut.',
+        );
+      } else if (e.type == DioExceptionType.unknown &&
+          e.error is SocketException) {
+        final socketError = e.error as SocketException;
+        if (socketError.message.contains('Failed host lookup')) {
+          throw StateError(
+            'Server nicht erreichbar: Die Warenwirtschaft-Server können nicht gefunden werden. '
+            'Überprüfen Sie die Internetverbindung oder fragen Sie Ihren Administrator.',
+          );
+        }
+        throw StateError(
+          'Netzwerkfehler: ${socketError.message}',
+        );
+      } else if (e.response?.statusCode == 404) {
+        throw StateError(
+          'Keine Tour für heute verfügbar für Fahrer $fahrerNummer.',
+        );
+      } else if (e.response?.statusCode == 401 || e.response?.statusCode == 403) {
+        throw StateError(
+          'Authentifizierungsfehler: Fahrernummer oder PIN ist falsch.',
+        );
+      } else if (e.response?.statusCode == 500) {
+        throw StateError(
+          'Serverfehler: Der Warenwirtschaft-Server hat einen Fehler. '
+          'Bitte kontaktieren Sie Ihren Administrator.',
+        );
+      } else {
+        throw StateError(
+          'Tour konnte nicht geladen werden: ${e.message}',
+        );
+      }
+    } catch (e) {
+      rethrow;
+    }
   }
 
   /// 2. Freier Datei-Import (JSON vom Tablet / USB-Stick / Cloud)

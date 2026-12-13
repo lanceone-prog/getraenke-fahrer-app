@@ -1,0 +1,9 @@
+// In: android/app/build.gradle.kts
+// Suche diese Zeilen und aendere sie:
+android {
+    compileSdk = 37   // war 36 - permission_handler braucht 37
+    ...
+    defaultConfig {
+        targetSdk = 37  // falls vorhanden, auch auf 37
+    }
+}
