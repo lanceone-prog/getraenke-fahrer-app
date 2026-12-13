@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/cloud_storage_service.dart';
+import 'data_exchange_screen.dart';
 
 Future<void> openCloudAdministration(BuildContext context) async {
   if (!await requestAdminAccess(context) || !context.mounted) return;
@@ -328,6 +329,38 @@ class _CloudAdministrationScreenState extends State<CloudAdministrationScreen> {
                               },
                         icon: const Icon(Icons.cloud_download),
                         label: const Text('Touren aus Backup wiederherstellen'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Datenaustausch mit Softdrink2000',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Upload/Download von Touren und Lieferscheinen mit dem Softdrink2000 System.',
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () => openDataExchange(context),
+                        icon: const Icon(Icons.folder_open),
+                        label: const Text('Datenaustausch-Manager'),
                       ),
                     ),
                   ],
