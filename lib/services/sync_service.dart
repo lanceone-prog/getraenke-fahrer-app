@@ -19,9 +19,9 @@ class SyncService {
 
   /// 1. Tour per Fahrernummer über WLAN/Netz abrufen
   Future<Tour> fetchTourForDriver(String fahrerNummer) async {
-    // Für direkte Tests in VS Code: Wenn Fahrernummer "999" eingegeben wird,
-    // laden wir sofort eine realistische Test-Tour ohne Serververbindung.
-    if (fahrerNummer == '999') {
+    // Test-Fahrer 4000, 4700, 6000, 999 mit Mock-Testdaten laden
+    // Das ermöglicht offline Testing ohne Warenwirtschaft-Server
+    if (['999', '4000', '4700', '6000'].contains(fahrerNummer)) {
       await Future.delayed(const Duration(milliseconds: 500));
       return _getDemoTour(fahrerNummer);
     }
