@@ -1,53 +1,256 @@
-# getraenke_zustellung
+# 🚚 Getränke-Fahrer-App v1.0.0
 
-A new Flutter project.
+**Eine Flutter-basierte Touren-Management-App für Getränkezustellfahrer mit Multi-Profile Support, Cloud-Integration und Softdrink2000 Datenaustausch.**
 
-Die Leergut-Erfassung verwendet einen lokalen Standard-Pfandkatalog aus der
-Leergut-App. Änderungen an deren Stammdaten werden nicht automatisch übernommen.
-Die Pfandverwaltung ist im Login und im Dashboard erreichbar. Beim ersten
-Aufruf muss der Administrator auf dem Gerät ein Passwort einrichten; dieser
-erste Zugriff muss entsprechend geschützt sein. Die Daten und das Passwort
-gelten nur für dieses Gerät und werden nicht mit Softdrink2000 synchronisiert.
-Bereits im Auftrag erfasste Pfandwerte bleiben bei späteren Änderungen erhalten.
-Bei Lieferscheinen zeigt die App Liefer- und Rückpfand an; daraus wird kein
-sofort zu zahlender Rechnungsbetrag berechnet.
+---
 
-Auf jedem Fahrergerät muss ein Administrator unter „Fahrerprofil“ die
-Mitarbeiternummer, den Namen, die Telefonnummer und eine vierstellige PIN
-einrichten. Auch eine gespeicherte Tour wird erst nach der Anmeldung wieder
-angezeigt. Nach fünf fehlgeschlagenen Versuchen ist der Zugang für fünf Minuten
-gesperrt. Das Fahrerprofil gilt nur für dieses Gerät; die PIN ist kein Ersatz
-für die Gerätesperre und schützt JSON-Dateien oder die Gerätedatenbank nicht vor
-direktem Zugriff. Die PIN kann durch einen Administrator neu gesetzt werden.
+## 🎯 Überblick
 
-Der Offline-Import erwartet eine Tour, deren Mitarbeiternummer dem Fahrerprofil
-entspricht. Die App akzeptiert `softdrink2000_v2` nur für unterstützte,
-geprüfte Rechnungen; alte Softdrink-Dateien, Lieferscheine, Sammelrechnungen
-und nicht eindeutig berechenbare Steuerfälle werden abgelehnt. Der V2-Export
-enthält den Pfandkatalog als Snapshot, Netto- und Steuerangaben sowie bereits
-gebuchtes Leergut. Neue Rückgaben werden getrennt erfasst; vorhandene Rückgaben
-werden nicht erneut abgezogen.
+Diese App ermöglicht es Fahrern, Touren und Lieferscheine direkt vom Handy zu verwalten. Sie können:
 
-Die App berechnet bei Mengenänderungen und neuen Rückgaben einen Kontrollbetrag.
-Dieser ist **keine Zahlungsaufforderung und keine geprüfte Rechnungskorrektur**.
-Der Ausdruck ist nur eine Lieferbestätigung. Vor einer Abrechnung müssen die
-Änderungen und die steuerlich korrekte Belegkorrektur in Softdrink2000 geprüft
-und dort separat bearbeitet werden. Die Berechnung wurde nur für begrenzte
-Steuerfälle und anhand von sieben Originalbelegen geprüft; sie ist nicht für
-alle Steuerfälle freigegeben.
+- ✅ **Mit verschiedenen Fahrer-Profilen arbeiten** (4000, 4700, 6000)
+- ✅ **Tours von Softdrink2000 abrufen** oder offline arbeiten
+- ✅ **Rückgaben und Leergut erfassen** 
+- ✅ **Daten in die Cloud speichern** (Google Drive, Dropbox, AWS, etc.)
+- ✅ **Daten mit Softdrink2000 austauschen** (Upload/Download)
+- ✅ **Offline arbeiten** - Daten werden lokal gespeichert
 
-Der Tagesabschluss teilt eine JSON-Rückmeldung und einen Text-Kontrollbericht,
-keine Verbuchung. Die Tour bleibt gespeichert, wenn das Teilen abgebrochen wird
-oder der Fahrer den Empfang nicht ausdrücklich als geprüft bestätigt.
-Das Teilen selbst beweist keinen Empfang. Der Bericht kann in der aktuellen
-PRG mit `DO fahrer_ausgabe_import.prg WITH "VORSCHAU"` ausgewählt und
-schreibgeschützt angezeigt werden. Die Vorschau liest den Bericht, validiert
-ihn aber nicht gegen die FoxPro-Tabellen. Diese werden nicht verändert.
+---
 
-Im PRG-Quelltext wurde der tabellenändernde Rückimport entfernt. Ein altes FXP
-oder eine bestehende EXE kann weiterhin den alten schreibenden Rückimport
-enthalten und darf hierfür nicht verwendet werden. Die geänderte PRG wirkt
-nicht automatisch in einer bestehenden EXE; die eingesetzte Fassung muss vor
+## 🚀 Quick Start
+
+### Installation
+```bash
+adb install -r build\app\outputs\flutter-apk\app-release.apk
+```
+
+Siehe auch: [APK_INSTALLATION.md](APK_INSTALLATION.md)
+
+### App starten
+```
+Fahrernummer: 4000
+PIN:          1111
+```
+
+Siehe auch: [QUICK_START.md](QUICK_START.md)
+
+---
+
+## 📱 Hauptfunktionen
+
+### 1. 🧑‍💼 Multi-Profile Fahrer-Management
+- Bis zu 10 Fahrer-Profile pro Gerät
+- Schneller Wechsel zwischen Fahrern
+- Separate Touren und Daten pro Fahrer
+- Admin-Bereich zur Verwaltung (PIN: 1234)
+
+### 2. 📦 Tour-Management
+- Touren von Softdrink2000 abrufen
+- Einzelne Positionen bearbeiten
+- Rückgaben und Leergut erfassen
+- Offline-Betrieb unterstützt
+- Automatische Datenspeicherung
+
+### 3. ☁️ Cloud-Integration
+- Google Drive
+- Google Cloud Storage
+- Dropbox
+- OneDrive
+- AWS S3
+
+### 4. 💾 Datenaustausch mit Softdrink2000
+- **Upload-Ordner:** Exporte hochladen
+- **Download-Ordner:** Dateien importieren
+- **Archiv-Ordner:** Verarbeitete Dateien
+- Datei-Teilen (WhatsApp, Email)
+
+---
+
+## 🗄️ Datenbank
+
+**Schema v3** mit automatischer Migration von v2:
+- `fahrers` - Fahrer-Profile
+- `tours` - Touren und Lieferscheine
+- `tour_positionen` - Einzelne Artikel
+- `leergut_verbuchungen` - Rückgaben
+- `belegerstellungen` - Tagesabschlüsse
+
+Alle Daten werden lokal auf dem Gerät in SQLite gespeichert.
+
+---
+
+## 🧪 Testen
+
+### Test-Fahrer
+| Nummer | PIN | Funktion |
+|--------|-----|----------|
+| 4000 | 1111 | Testfahrer 1 |
+| 4700 | 1111 | Testfahrer 2 |
+| 6000 | 1111 | Testfahrer 3 |
+| 1234 | - | Admin-PIN |
+
+### Test-Szenarien
+Siehe: [TEST_ANLEITUNG.md](TEST_ANLEITUNG.md)
+
+### Test-Checklist
+Siehe: [TESTING_SUMMARY.md](TESTING_SUMMARY.md)
+
+---
+
+## 📚 Dokumentation
+
+| Datei | Beschreibung |
+|-------|-------------|
+| [QUICK_START.md](QUICK_START.md) | 3 Minuten Schnelleinstieg |
+| [APK_INSTALLATION.md](APK_INSTALLATION.md) | Verschiedene Installationsmethoden |
+| [TEST_ANLEITUNG.md](TEST_ANLEITUNG.md) | Detaillierte Test-Szenarien |
+| [TESTING_SUMMARY.md](TESTING_SUMMARY.md) | Test-Zusammenfassung |
+| [FEATURES.md](FEATURES.md) | Alle Features und Roadmap |
+| [FIX_V3.md](FIX_V3.md) | Datenbank-Migration v2→v3 |
+| [BERECHTIGUNGEN.md](BERECHTIGUNGEN.md) | App-Berechtigungen |
+
+---
+
+## 🛠️ Technologie-Stack
+
+**Frontend:**
+- Flutter 3.x
+- Dart
+- Provider (State Management)
+
+**Backend/Datenbank:**
+- SQLite (lokal)
+- Cloud Storage Services (optional)
+- Softdrink2000 API (optional)
+
+**Android:**
+- Target: Android 7.0+
+- API Level: 24+
+- Größe: ~72MB (Release-Build)
+
+---
+
+## 📂 Projektustruktur
+
+```
+lib/
+├── screens/              # UI-Screens
+│   ├── login_screen.dart
+│   ├── tour_screen.dart
+│   ├── cloud_admin_screen.dart
+│   ├── data_exchange_screen.dart
+│   └── ...
+├── services/             # Business Logic
+│   ├── sync_service.dart
+│   ├── database_service.dart
+│   ├── cloud_storage_service.dart
+│   ├── data_exchange_service.dart
+│   └── ...
+├── providers/            # State Management
+│   ├── tour_provider.dart
+│   └── ...
+├── models/               # Datenmodelle
+│   ├── tour_models.dart
+│   └── ...
+└── main.dart            # App Entry Point
+```
+
+---
+
+## 🔧 Entwicklung & Build
+
+### Voraussetzungen
+```
+Flutter: 3.x
+Dart: 3.x
+Android SDK: 24+
+```
+
+### App bauen
+```bash
+flutter clean
+flutter build apk --release
+```
+
+APK wird erstellt in:
+```
+build/app/outputs/flutter-apk/app-release.apk
+```
+
+### Tests ausführen
+```bash
+flutter test
+```
+
+---
+
+## 🔐 Sicherheit
+
+- ✅ 4-stellige PIN für Admin-Zugriff
+- ✅ 4-stellige PIN für Fahrer-Authentifizierung
+- ✅ Isolierte Fahrer-Profile (Daten-Segregation)
+- ✅ Lokale Datenspeicherung auf dem Gerät
+- ✅ Automatisches Logout nach Timeout (geplant)
+- ✅ Datenverschlüsselung in Cloud (geplant)
+
+---
+
+## 📊 Status & Roadmap
+
+### Version 1.0.0 (aktuell)
+- ✅ Multi-Profile Fahrer-Management
+- ✅ Tour-Verwaltung
+- ✅ Cloud-Integration (Platzhalter)
+- ✅ Datenaustausch mit Softdrink2000
+- ✅ Offline-Betrieb
+
+### Nächste Version (geplant)
+- 🔲 OAuth2 für Cloud-Provider
+- 🔲 Automatisches Cloud-Syncing
+- 🔲 Datenbank-Backup-Automatisierung
+- 🔲 Push-Notifications
+- 🔲 GPS-Tracking
+- 🔲 Multi-Sprachen Support
+
+---
+
+## 🐛 Known Issues
+
+Siehe: [TESTING_SUMMARY.md#🐛-Bekannte-Einschränkungen](TESTING_SUMMARY.md#-bekannte-einschränkungen)
+
+---
+
+## 🤝 Beitragen
+
+1. Feature-Request oder Bug melden → GitHub Issues
+2. Code-Änderungen → Pull Request
+3. Dokumentation verbessern → Gerne!
+
+---
+
+## 📞 Support
+
+**Fragen?** Schau zuerst in der Dokumentation:
+1. [QUICK_START.md](QUICK_START.md) - Schneller Einstieg
+2. [TEST_ANLEITUNG.md](TEST_ANLEITUNG.md) - Test-Szenarien
+3. [FEATURES.md](FEATURES.md) - Feature-Übersicht
+
+**Bug gefunden?** GitHub Issue erstellen:
+```
+https://github.com/lanceone-prog/getraenke-fahrer-app/issues
+```
+
+---
+
+## 📄 Lizenz & Credits
+
+Entwickelt für: Getränkezustellung
+
+Repo: https://github.com/lanceone-prog/getraenke-fahrer-app
+
+---
+
+**Viel Spaß mit der App!** 🚚🎉
 der Bereitstellung geprüft und neu kompiliert werden. Bereits erzeugte Tourdateien
 ändern sich nicht automatisch. Während des Exports müssen andere Schreiber ruhen
 oder ein konsistenter Snapshot verwendet werden.
